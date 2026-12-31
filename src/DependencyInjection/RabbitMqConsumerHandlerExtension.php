@@ -11,8 +11,6 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 class RabbitMqConsumerHandlerExtension extends \Symfony\Component\HttpKernel\DependencyInjection\ConfigurableExtension
 {
 
-	use \Consistence\Type\ObjectMixinTrait;
-
 	public const CONTAINER_SERVICE_ENTITY_MANAGER = 'vasek_purchart.rabbit_mq_consumer_handler.entity_manager';
 	public const CONTAINER_SERVICE_LOGGER = 'vasek_purchart.rabbit_mq_consumer_handler.logger';
 

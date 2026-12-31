@@ -11,7 +11,7 @@ use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\ScalarNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 
-class Configuration extends \Consistence\ObjectPrototype implements \Symfony\Component\Config\Definition\ConfigurationInterface
+class Configuration implements \Symfony\Component\Config\Definition\ConfigurationInterface
 {
 
 	/** @link http://supervisord.org/configuration.html#program-x-section-settings startsecs section should be same default */

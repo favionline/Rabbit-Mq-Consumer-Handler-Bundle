@@ -12,7 +12,7 @@ use Psr\Log\LogLevel;
 use Psr\Log\LoggerInterface;
 use VasekPurchart\RabbitMqConsumerHandlerBundle\Sleeper\Sleeper;
 
-class ConsumerHandler extends \Consistence\ObjectPrototype
+class ConsumerHandler
 {
 
 	/** @var int */

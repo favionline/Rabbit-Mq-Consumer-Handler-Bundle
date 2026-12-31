@@ -10,8 +10,6 @@ use VasekPurchart\RabbitMqConsumerHandlerBundle\DependencyInjection\ConsumerHand
 class RabbitMqConsumerHandlerBundle extends \Symfony\Component\HttpKernel\Bundle\Bundle
 {
 
-	use \Consistence\Type\ObjectMixinTrait;
-
 	/**
 	 * @codeCoverageIgnore does not define any logic
 	 *

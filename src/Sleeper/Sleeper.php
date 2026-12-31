@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace VasekPurchart\RabbitMqConsumerHandlerBundle\Sleeper;
 
-class Sleeper extends \Consistence\ObjectPrototype
+class Sleeper
 {
 
 	/**
