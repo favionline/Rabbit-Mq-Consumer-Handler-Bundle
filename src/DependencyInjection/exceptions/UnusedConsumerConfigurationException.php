@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace VasekPurchart\RabbitMqConsumerHandlerBundle\DependencyInjection;
 
-class UnusedConsumerConfigurationException extends \Consistence\PhpException
+class UnusedConsumerConfigurationException extends \Exception
 {
 
 	/** @var string[] */

@@ -4,8 +4,6 @@ declare(strict_types = 1);
 
 namespace VasekPurchart\RabbitMqConsumerHandlerBundle\DependencyInjection;
 
-use Consistence\RegExp\RegExp;
-use Consistence\Type\ArrayType\ArrayType;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Parameter;
@@ -13,7 +11,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use VasekPurchart\RabbitMqConsumerHandlerBundle\ConsumerHandler\ConsumerHandler;
 use VasekPurchart\RabbitMqConsumerHandlerBundle\Sleeper\Sleeper;
 
-class ConsumerHandlerCompilerPass extends \Consistence\ObjectPrototype implements \Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface
+class ConsumerHandlerCompilerPass implements \Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface
 {
 
 	public const RABBIT_MQ_EXTENSION_CONSUMER_TAG = 'old_sound_rabbit_mq.consumer';
@@ -29,7 +27,7 @@ class ConsumerHandlerCompilerPass extends \Consistence\ObjectPrototype implement
 		foreach ($container->findTaggedServiceIds(self::RABBIT_MQ_EXTENSION_CONSUMER_TAG) as $consumerServiceId => $attributes) {
 			$consumerName = $this->getConsumerName($consumerServiceId);
 			$consumerHandlerServiceId = $this->getConsumerHandlerServiceId($consumerName);
-			$customConfiguration = ArrayType::findValue($customConsumerConfigurations, $consumerName);
+			$customConfiguration = $customConsumerConfigurations[$consumerName] ?? null;
 			$consumerHandlerDefinition = $this->getConsumerHandlerDefinition($consumerServiceId, $customConfiguration);
 			$container->setDefinition($consumerHandlerServiceId, $consumerHandlerDefinition);
 			if ($customConfiguration !== null) {
@@ -48,39 +46,39 @@ class ConsumerHandlerCompilerPass extends \Consistence\ObjectPrototype implement
 	 */
 	private function getConsumerHandlerDefinition(string $consumerServiceId, ?array $customConfiguration): Definition
 	{
-		$stopConsumerSleepSeconds = $customConfiguration !== null && ArrayType::containsKey(
-			$customConfiguration,
-			Configuration::PARAMETER_STOP_CONSUMER_SLEEP_SECONDS
+		$stopConsumerSleepSeconds = $customConfiguration !== null && array_key_exists(
+			Configuration::PARAMETER_STOP_CONSUMER_SLEEP_SECONDS,
+			$customConfiguration
 		)
 			? $customConfiguration[Configuration::PARAMETER_STOP_CONSUMER_SLEEP_SECONDS]
 			: new Parameter('vasek_purchart.rabbit_mq_consumer_handler.stop_consumer_sleep_seconds');
 
-		$logger = $customConfiguration !== null && ArrayType::containsKey(
-			$customConfiguration,
-			Configuration::SECTION_LOGGER
-		) && ArrayType::containsKey(
-			$customConfiguration[Configuration::SECTION_LOGGER],
-			Configuration::PARAMETER_LOGGER_SERVICE_ID
+		$logger = $customConfiguration !== null && array_key_exists(
+			Configuration::SECTION_LOGGER,
+			$customConfiguration
+		) && array_key_exists(
+			Configuration::PARAMETER_LOGGER_SERVICE_ID,
+			$customConfiguration[Configuration::SECTION_LOGGER]
 		)
 			? new Reference($customConfiguration[Configuration::SECTION_LOGGER][Configuration::PARAMETER_LOGGER_SERVICE_ID])
 			: new Reference(RabbitMqConsumerHandlerExtension::CONTAINER_SERVICE_LOGGER);
 
-		$entityManager = $customConfiguration !== null && ArrayType::containsKey(
-			$customConfiguration,
-			Configuration::SECTION_ENTITY_MANAGER
-		) && ArrayType::containsKey(
-			$customConfiguration[Configuration::SECTION_ENTITY_MANAGER],
-			Configuration::PARAMETER_ENTITY_MANAGER_SERVICE_ID
+		$entityManager = $customConfiguration !== null && array_key_exists(
+			Configuration::SECTION_ENTITY_MANAGER,
+			$customConfiguration
+		) && array_key_exists(
+			Configuration::PARAMETER_ENTITY_MANAGER_SERVICE_ID,
+			$customConfiguration[Configuration::SECTION_ENTITY_MANAGER]
 		)
 			? new Reference($customConfiguration[Configuration::SECTION_ENTITY_MANAGER][Configuration::PARAMETER_ENTITY_MANAGER_SERVICE_ID])
 			: new Reference(RabbitMqConsumerHandlerExtension::CONTAINER_SERVICE_ENTITY_MANAGER);
 
-		$clearEntityManager = $customConfiguration !== null && ArrayType::containsKey(
-			$customConfiguration,
-			Configuration::SECTION_ENTITY_MANAGER
-		) && ArrayType::containsKey(
-			$customConfiguration[Configuration::SECTION_ENTITY_MANAGER],
-			Configuration::PARAMETER_ENTITY_MANAGER_CLEAR
+		$clearEntityManager = $customConfiguration !== null && array_key_exists(
+			Configuration::SECTION_ENTITY_MANAGER,
+			$customConfiguration
+		) && array_key_exists(
+			Configuration::PARAMETER_ENTITY_MANAGER_CLEAR,
+			$customConfiguration[Configuration::SECTION_ENTITY_MANAGER]
 		)
 			? $customConfiguration[Configuration::SECTION_ENTITY_MANAGER][Configuration::PARAMETER_ENTITY_MANAGER_CLEAR]
 			: new Parameter('vasek_purchart.rabbit_mq_consumer_handler.entity_manager.clear');
@@ -100,8 +98,11 @@ class ConsumerHandlerCompilerPass extends \Consistence\ObjectPrototype implement
 
 	private function getConsumerName(string $consumerServiceId): string
 	{
-		$matches = RegExp::match($consumerServiceId, self::RABBIT_MQ_EXTENSION_CONSUMER_ID_PATTERN);
-		return ArrayType::getValue($matches, self::RABBIT_MQ_EXTENSION_CONSUMER_ID_PATTERN_CONSUMER_NAME);
+		if (preg_match(self::RABBIT_MQ_EXTENSION_CONSUMER_ID_PATTERN, $consumerServiceId, $matches) !== 1) {
+			throw new \LogicException(sprintf('Unexpected RabbitMQ consumer service ID: %s', $consumerServiceId));
+		}
+
+		return $matches[self::RABBIT_MQ_EXTENSION_CONSUMER_ID_PATTERN_CONSUMER_NAME];
 	}
 
 	private function getConsumerHandlerServiceId(string $consumerName): string
